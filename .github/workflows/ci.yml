@@ -2,13 +2,25 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAYLIB_VERSION: '5.5'
 
 jobs:
   core:
     name: Core tests (${{ matrix.compiler }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -16,28 +28,77 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake ninja-build clang
       - name: Configure
         env:
           CXX: ${{ matrix.compiler }}
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSKYFRAME_BUILD_GAME=OFF -DSKYFRAME_BUILD_TESTS=ON -DSKYFRAME_WARNINGS_AS_ERRORS=ON
       - name: Build
-        run: cmake --build build --parallel 2
+        run: cmake --build build --parallel
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
   sanitizers:
     name: Core tests (ASan + UBSan)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake ninja-build
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSKYFRAME_BUILD_GAME=OFF -DSKYFRAME_BUILD_TESTS=ON -DSKYFRAME_ENABLE_SANITIZERS=ON
       - name: Build
-        run: cmake --build build --parallel 2
+        run: cmake --build build --parallel
       - name: Test
         env:
           ASAN_OPTIONS: detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: ctest --test-dir build --output-on-failure
+
+  desktop:
+    # The renderer, HUD and main loop were previously never compiled in CI. This builds the
+    # real game against raylib and launches it under Xvfb (Mesa software GL) for 240 frames.
+    name: Desktop game (raylib ${{ matrix.raylib }} build + Xvfb smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        raylib: ['5.5']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools, X11 headers, Xvfb and Mesa
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build pkg-config \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev \
+            xvfb xauth libgl1-mesa-dri
+      - name: Cache raylib
+        id: raylib-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/raylib-install
+          key: raylib-${{ matrix.raylib }}-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Build raylib ${{ matrix.raylib }} from its release tag
+        if: steps.raylib-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "${{ matrix.raylib }}" https://github.com/raysan5/raylib.git "$RUNNER_TEMP/raylib"
+          cmake -S "$RUNNER_TEMP/raylib" -B "$RUNNER_TEMP/raylib-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=ON \
+            -DPLATFORM=Desktop -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/raylib-install"
+          cmake --build "$RUNNER_TEMP/raylib-build" --parallel
+          cmake --install "$RUNNER_TEMP/raylib-build"
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/raylib-install" \
+            -DSKYFRAME_BUILD_GAME=ON -DSKYFRAME_BUILD_TESTS=ON -DSKYFRAME_SMOKE_TEST=ON \
+            -DSKYFRAME_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: |
+          cmake --build build --parallel
+          test -x build/skyframe || { echo "::error::the desktop executable was not built (raylib not found?)"; exit 1; }
+      - name: Test (simulation + Xvfb smoke test)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a -s '-screen 0 1600x900x24' ctest --test-dir build --output-on-failure

@@ -116,6 +116,8 @@ ctest --test-dir out/desktop-release --output-on-failure
 ./out/desktop-release/skyframe
 ```
 
+To check the real renderer and HUD without playing, `./out/desktop-release/skyframe --frames 240` renders 240 frames with no input and exits (status 0 on success). Configure with `-DSKYFRAME_SMOKE_TEST=ON` to register it as a CTest (needs a display; CI runs it under Xvfb).
+
 The checked-in presets use Ninja and limit parallelism to two jobs for the low-memory target. If raylib is not found, CMake warns and still builds the simulation library and tests; that fallback does **not** produce the desktop game.
 
 ## Controls

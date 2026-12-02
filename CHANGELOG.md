@@ -8,6 +8,11 @@ All notable Skyframe changes are documented here.
 - F-22 Raptor and B-52 Stratofortress (20-aircraft fleet); renderer supports up to 8 engines.
 - Arcade ordnance sandbox: six bomb types, static target range with crash-test dummies, explosion and nuclear-blast visuals, Ordnance panel, `X`/`Z` controls and hold-`L` look-back camera.
 - First verified in-game screenshots in `docs/screenshots/`.
+- `skyframe --frames N` headless smoke mode and an opt-in `skyframe_desktop_smoke` CTest (`-DSKYFRAME_SMOKE_TEST=ON`).
+- CI `desktop` job: builds raylib 5.5 from its release tag, compiles the full game with warnings as errors, and runs the smoke test under Xvfb. Previously CI only built the simulation core, so renderer/HUD breakage could not fail CI.
+
+### Changed
+- CI: read-only token permissions, per-ref concurrency, job timeouts, pushes only build `main` (PRs still run), UBSan halts on the first error.
 
 ### Fixed
 - Runway and apron z-fighting (near clip plane). HUD panel overlap at small window heights (minimum window 1024x720). FPS counter no longer overlaps the aircraft panel.
