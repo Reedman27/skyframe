@@ -54,6 +54,8 @@ The tests cover aircraft/failure/flap behavior, deterministic random-biome selec
 
 ## Graphical verification boundary
 
+**Update 2026-12-01:** the current renderer/HUD/main compile against raylib 5.5 with warnings as errors (GCC 16, Fedora 45) and `skyframe --frames 240` renders 240 frames and exits cleanly on a real X display. CI's `desktop` job now repeats this on every push/PR (raylib 5.5 built from its tag, Mesa software GL under Xvfb). Visual quality and target-hardware frame rates remain manual checks. The paragraphs below describe the earlier state.
+
 The current development container does not have raylib headers/libraries and cannot resolve external package hosts, so the current renderer/HUD source could not be linked against the real raylib SDK or launched here. CMake's desktop preset falls back to building the core/tests and does not create a graphical executable. The current renderer/HUD/main files also passed a C++20 syntax-only check against a temporary local raylib declaration shim; this verifies C++ syntax and internal declarations only, not the actual raylib ABI/API.
 
 The pasted prior Claude progress report states that an earlier revision of the application was compiled against raylib 5.5 and launched under Xvfb/Mesa software rendering at 1280×720, 1600×900 and 1920×1080. That report predates the current environment/renderer/HUD additions. **It does not verify the current graphical code.**

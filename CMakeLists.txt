@@ -88,3 +88,13 @@ if(SKYFRAME_BUILD_TESTS)
     skyframe_configure_target(skyframe_tests)
     add_test(NAME skyframe_simulation COMMAND skyframe_tests)
 endif()
+
+# Graphical smoke test: opens a window, renders frames with the real renderer/HUD and exits.
+# It needs a display, so it is opt-in (CI runs it under Xvfb).
+option(SKYFRAME_SMOKE_TEST "Register a CTest that launches the desktop game for a few frames (needs a display)" OFF)
+if(SKYFRAME_BUILD_TESTS AND SKYFRAME_SMOKE_TEST AND TARGET skyframe)
+    add_test(NAME skyframe_desktop_smoke COMMAND skyframe --frames 240)
+    set_tests_properties(skyframe_desktop_smoke PROPERTIES
+        TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "smoke test rendered 240 frames")
+endif()
