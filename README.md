@@ -226,7 +226,7 @@ A Windows desktop version is planned **after the Linux offline sandbox is comple
 ## Development & AI Assistance
 
 Skyframe was developed with substantial assistance from Anthropic's Claude AI
-models.
+models, Claude Opus and Claude Sonnet 5.5.
 
 These models assisted with software architecture, implementation, debugging,
 code reviews, testing, documentation, and ongoing development.
