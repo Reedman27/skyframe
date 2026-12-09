@@ -1,8 +1,23 @@
 # Skyframe
 
-Skyframe is a lightweight, native 3D aircraft sandbox built with **C++20, CMake and raylib**. It takes inspiration from a Roblox plane sandbox: choose an aircraft, configure a world, fly manually or let the simulation run, trigger fictional system failures, and review a replay.
+[![CI](https://github.com/Reedman27/skyframe/actions/workflows/ci.yml/badge.svg)](https://github.com/Reedman27/skyframe/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![C++20 + raylib](https://img.shields.io/badge/C%2B%2B20-raylib-555555)
+
+**Skyframe is a lightweight, native 3D aircraft sandbox** built with C++20,
+CMake and raylib. Choose an aircraft, configure a world, fly manually or let the
+simulation run, trigger fictional system failures, and review a replay. It takes
+inspiration from a Roblox plane sandbox.
 
 Everything is free and unlocked. The project is local-first and designed around a low-memory Linux laptop with integrated graphics. Military aircraft can drop arcade sandbox bombs on static targets and crash-test dummies; nothing involves real people or places. Skyframe is an arcade sandbox, not a flight trainer or a real-world crash simulator.
+
+| | |
+|---|---|
+| **Fly it** | [Build requirements](#build-requirements) · [Controls](#controls) |
+| **See it** | [Visual overview](#visual-overview) · [In-game screenshots](#in-game-screenshots) |
+| **Build on it** | [Repository layout](#repository-layout) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
+
+---
 
 ## Visual overview
 
@@ -27,6 +42,8 @@ These are real captures of the current desktop executable (raylib 5.5, OpenGL 4.
 | ![Nuclear blast, flash](docs/screenshots/07-nuclear-blast-flash-lookback.png)<br>Arcade nuclear blast, seen with the look-back camera (`L`). | ![Nuclear blast, mushroom cloud](docs/screenshots/09-nuclear-blast-mushroom-lookback.png)<br>Arcade mushroom cloud rising over the field. |
 
 Also captured: 1280×720 (`01-`), 1920×1080 (`03-`) and the 1024×720 minimum layout (`10-`).
+
+---
 
 ## Current features
 
@@ -71,6 +88,8 @@ Also captured: 1280×720 (`01-`), 1920×1080 (`03-`) and the 1024×720 minimum l
 - Saved recordings preserve aircraft state, map settings and seed, weather, and time of day.
 - Replay format version 2 stores the separate tower, power-line and scenery switches, while retaining support for older version 1 recordings.
 - Archive protections include frame/file limits, finite-number validation, path traversal rejection and temporary-file replacement.
+
+---
 
 ## Hardware and design targets
 
@@ -152,6 +171,8 @@ Saved replays are stored outside the repository in the user's application-data d
 
 The `.sfr` format has a versioned header and validates frame count, timestamps, enum values, finite numeric state and file size before accepting a recording.
 
+---
+
 ## Repository layout
 
 ```text
@@ -200,6 +221,48 @@ A Windows desktop version is planned **after the Linux offline sandbox is comple
 - No online account/server requirement for the local sandbox.
 - No multi-language engine split or heavyweight engine replacement without measured evidence and owner approval.
 
-## License
+---
 
-MIT. See [`LICENSE`](LICENSE).
+## Development & AI Assistance
+
+Skyframe was developed with substantial assistance from Anthropic's Claude AI
+models.
+
+These models assisted with software architecture, implementation, debugging,
+code reviews, testing, documentation, and ongoing development.
+
+The project is maintained by Reedman27, who directs development, makes project
+decisions, reviews changes, and tests the results.
+
+AI-assisted development is an important part of the project's workflow, with
+changes subject to testing and review.
+
+*Skyframe is an independent project. It is not affiliated with, sponsored by,
+or endorsed by Anthropic.*
+
+---
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Security problem?** Don't post details publicly. See [SECURITY.md](SECURITY.md).
+
+## Bugs and support
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/Reedman27/skyframe/issues).
+- Skyframe is a personal project maintained in spare time. Help is best-effort
+  and there's no support SLA.
+
+## Project status
+
+Skyframe is actively developed and changes often. Screenshots were captured
+with software rendering under Xvfb, so frame rates there are not representative
+of real hardware. See [CHANGELOG.md](CHANGELOG.md) for what changed recently.
+
+## License and credits
+
+Skyframe is released under the [MIT License](LICENSE). © 2026 Reedman27.
+
+- Rendering, windowing and input by [raylib](https://www.raylib.com/) (zlib).
